@@ -1,0 +1,1301 @@
+
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>level5</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"></link>
+   <!-- <script src="../level5/script.js"></script>
+  <link rel="stylesheet" href="../level5/style.css"> -->
+<style>
+
+        @media (max-width: 600px) {
+      .question {
+        font-size: 36px;
+      }
+      .question span {
+        font-size: 24px;
+      }
+      .container {
+        padding: 20px;
+      }
+      .next-button {
+        max-width: 100%;
+      }
+      .answer-input {
+        max-width: 100%;
+      }
+      #avatar {
+        top: 10px;
+        right: 10px;
+        width: 36px;
+        height: 36px;
+        font-size: 18px;
+      }
+      #avatar-menu {
+        top: 50px;
+        right: 10px;
+        width: 180px;
+        font-size: 13px;
+      }
+    }
+
+    .area {
+      background: #fafafa;
+      background: -webkit-linear-gradient(to left,  #C9B194,  #C9B194);
+      width: 100%;
+      height: 100%;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    .circles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .circles li {
+      position: absolute;
+      display: block;
+      list-style: none;
+      background: #C9B194;
+      animation: animate 25s linear infinite;
+      bottom: -150px;
+      border-radius: 0;
+    }
+
+    .circles li:nth-child(1) {
+      left: 25%;
+      width: 80px;
+      height: 80px;
+      animation-delay: 0s;
+    }
+
+    .circles li:nth-child(2) {
+      left: 10%;
+      width: 20px;
+      height: 20px;
+      animation-delay: 2s;
+      animation-duration: 12s;
+    }
+
+    .circles li:nth-child(3) {
+      left: 70%;
+      width: 20px;
+      height: 20px;
+      animation-delay: 4s;
+    }
+
+    .circles li:nth-child(4) {
+      left: 40%;
+      width: 60px;
+      height: 60px;
+      animation-delay: 0s;
+      animation-duration: 18s;
+    }
+
+    .circles li:nth-child(5) {
+      left: 65%;
+      width: 20px;
+      height: 20px;
+      animation-delay: 0s;
+    }
+
+    .circles li:nth-child(6) {
+      left: 75%;
+      width: 110px;
+      height: 110px;
+      animation-delay: 3s;
+    }
+
+    .circles li:nth-child(7) {
+      left: 35%;
+      width: 150px;
+      height: 150px;
+      animation-delay: 7s;
+    }
+
+    .circles li:nth-child(8) {
+      left: 50%;
+      width: 25px;
+      height: 25px;
+      animation-delay: 15s;
+      animation-duration: 45s;
+    }
+
+    .circles li:nth-child(9) {
+      left: 20%;
+      width: 15px;
+      height: 15px;
+      animation-delay: 2s;
+      animation-duration: 35s;
+    }
+
+    .circles li:nth-child(10) {
+      left: 85%;
+      width: 150px;
+      height: 150px;
+      animation-delay: 0s;
+      animation-duration: 11s;
+    }
+
+    @keyframes animate {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+        border-radius: 0;
+      }
+      100% {
+        transform: translateY(-1000px) rotate(720deg);
+        opacity: 0;
+        border-radius: 50%;
+      }
+    }
+    :root {
+      --border-color: rgba(0,0,0,0.35);
+      --box-bg: #C9B194;
+      --text-color: white;
+    }
+    body {
+      background-color: white;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      position: relative;
+      padding-top: 3.5rem;
+    }
+    .outer-box {
+      border: 2px solid var(--border-color);
+      background-color: var(--box-bg);
+      color: var(--text-color);
+      font-weight: bold;
+      user-select: none;
+      cursor: pointer;
+      transition: transform 0.2s;
+      position: relative;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .outer-box:hover {
+      transform: scale(1.05);
+    }
+
+    /* القفل */
+    .outer-box.locked {
+      cursor: not-allowed;
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    .outer-box.locked::after {
+      content: "\f023"; /* Font Awesome lock icon */
+      font-family: "Font Awesome 5 Free";
+      font-weight: 900;
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      font-size: 18px;
+      color: var(--text-color);
+    }
+
+    .inner-box {
+      border: 2px solid var(--border-color);
+      background-color: var(--box-bg);
+      color: var(--text-color);
+      font-weight: bold;
+      user-select: none;
+      border-radius: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: transform 0.2s;
+      position: relative;
+    }
+    .inner-box:hover {
+      transform: scale(1.05);
+    }
+    .hidden {
+      display: none !important;
+    }
+    input[type="number"], input[type="text"], input[type="password"] {
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      width: 100%;
+      max-width: 320px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 1.25rem;
+      color: var(--box-bg);
+      background-color: white;
+      outline-offset: 2px;
+      outline-color: rgba(0,0,0,0.15);
+      outline-style: solid;
+      transition: outline-color 0.3s ease;
+      box-sizing: border-box;
+      margin-bottom: 0.75rem;
+    }
+    input[type="number"]:focus, input[type="text"]:focus, input[type="password"]:focus {
+      outline-color: rgba(0,0,0,0.35);
+      background-color: white;
+      color: var(--box-bg);
+    }
+    .question-box {
+      border: 2px solid var(--border-color);
+      background-color: var(--box-bg);
+      color: var(--text-color);
+      font-weight: bold;
+      border-radius: 20px;
+      padding: 1rem 2rem;
+      width: 100%;
+      max-width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      user-select: none;
+      margin: auto;
+      text-align: center;
+    }
+    .question-numbers {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 2rem;
+      font-weight: 900;
+      justify-content: center;
+      align-items: center;
+      color: var(--text-color);
+      user-select: none;
+      line-height: 1;
+    }
+    .question-numbers div {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      justify-content: center;
+      width: fit-content;
+      user-select: none;
+    }
+    .minus-sign {
+      color: var(--text-color);
+      font-weight: 900;
+      font-size: 2rem;
+      user-select: none;
+      line-height: 1;
+    }
+    .btn-primary {
+      background-color: white;
+      color: #C9B194; /* لون الديفات */
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s;
+      user-select: none;
+      margin: 0 auto;
+      margin-top: 0.5rem;
+      display: block;
+      width: 320px;
+      max-width: 100%;
+      text-align: center;
+      box-sizing: border-box;
+      border: 2px solid #C9B194;
+    }
+    .btn-primary:hover {
+      background-color: #b39a7a;
+      color: white;
+      border-color: #b39a7a;
+    }
+    .result-text {
+      font-weight: bold;
+      font-size: 1.5rem;
+      color: #1f2937;
+      margin-top: 2rem;
+      text-align: center;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .nav-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .nav-button {
+      background-color: var(--box-bg);
+      border: 2px solid var(--border-color);
+      border-radius: 20px;
+      color: var(--text-color);
+      font-weight: bold;
+      padding: 0.5rem 1.5rem;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.2s, transform 0.2s;
+      min-width: 80px;
+      text-align: center;
+    }
+    .nav-button:hover {
+      background-color: #b39a7a;
+      transform: scale(1.05);
+    }
+    /* القفل للديفات الداخلية */
+    .inner-box.locked {
+      cursor: not-allowed;
+      opacity: 0.6;
+      pointer-events: none;
+      position: relative;
+    }
+    .inner-box.locked::after {
+      content: "\f023"; /* Font Awesome lock */
+      font-family: "Font Awesome 5 Free";
+      font-weight: 900;
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      font-size: 18px;
+      color: var(--text-color);
+    }
+    /* صفحة تسجيل الدخول */
+    #loginPage {
+      max-width: 400px;
+      width: 100%;
+      background-color: var(--box-bg);
+      border-radius: 20px;
+      padding: 2rem;
+      color: var(--text-color);
+      font-weight: bold;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      user-select: none;
+      text-align: center;
+      position: relative;
+    }
+    #loginMessage {
+      position: absolute;
+      top: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1rem;
+      min-height: 1.5rem;
+      color: #fff;
+      user-select: none;
+      z-index: 2;
+    }
+    /* صفحة الشراء */
+    #purchaseModal {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0,0,0,0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+      padding: 1rem;
+    }
+    #purchaseContent {
+      background-color: var(--box-bg);
+      color: var(--text-color);
+      border-radius: 20px;
+      padding: 2rem;
+      max-width: 320px;
+      width: 100%;
+      text-align: center;
+      font-weight: bold;
+      user-select: none;
+      position: relative;
+    }
+    #purchaseContent button {
+      background-color: #1f2937;
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border-radius: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      user-select: none;
+      font-size: 1.25rem;
+      margin-top: 1rem;
+      width: 100%;
+    }
+    #purchaseContent button:hover {
+      background-color: #374151;
+    }
+    #purchaseContent .close-btn {
+      background-color: transparent;
+      color: var(--text-color);
+      font-size: 1.5rem;
+      font-weight: 900;
+      position: absolute;
+      top: 0.5rem;
+      left: 0.75rem;
+      cursor: pointer;
+      user-select: none;
+      border: none;
+    }
+    /* User circle */
+    #userCircle {
+      position: fixed;
+      top: 0.5rem;
+      left: 1rem;
+      width: 3rem;
+      height: 3rem;
+      background-color: var(--box-bg);
+      color: var(--text-color);
+      font-weight: bold;
+      font-size: 1.5rem;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+      z-index: 10000;
+    }
+    /* Logout popup */
+    #logoutPopup {
+      position: fixed;
+      top: 3.8rem;
+      left: 1rem;
+      background-color: var(--box-bg);
+      color: var(--text-color);
+      border-radius: 12px;
+      padding: 0.5rem 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+      z-index: 10001;
+      display: none;
+      min-width: 100px;
+      text-align: center;
+    }
+    @media (max-width: 640px) {
+      #userCircle {
+        width: 2.5rem;
+        height: 2.5rem;
+        font-size: 1.25rem;
+      }
+      #logoutPopup {
+        top: 3.3rem;
+        left: 1rem;
+        font-size: 1rem;
+        min-width: 90px;
+      }
+      #loginMessage {
+        top: 0.5rem;
+        font-size: 0.9rem;
+      }
+      #loginPage input, #loginPage button {
+        max-width: 100%;
+        width: 100%;
+      }
+    }
+
+</style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-6">
+
+  <div id="userCircle" tabindex="0" aria-label="قائمة المستخدم" title="قائمة المستخدم" style="display:none;"></div>
+  <div id="logoutPopup" role="button" tabindex="0" aria-label="تسجيل خروج">تسجيل خروج</div>
+
+  <!-- صفحة تسجيل الدخول -->
+  <div id="loginPage" role="form" aria-label="صفحة تسجيل الدخول">
+    <div id="loginMessage" role="alert" aria-live="assertive" style="min-height:1.5rem;"></div>
+    <input type="text" id="usernameInput" placeholder="الاسم" aria-label="اسم المستخدم" autocomplete="username" />
+    <input type="password" id="passwordInput" placeholder="كلمة المرور" aria-label="كلمة المرور" autocomplete="current-password" />
+    <button id="loginBtn" aria-label="تسجيل الدخول" style="background-color: white; color: #C9B194; border: 2px solid #C9B194; padding: 0.75rem 1rem; border-radius: 0.5rem; font-weight: bold; cursor: pointer; width: 320px; max-width: 100%; margin: 0.5rem auto 0 auto; display: block; box-sizing: border-box; transition: background-color 0.2s, color 0.2s;">دخول</button>
+  </div>
+
+  <!-- الصفحة الرئيسية -->
+  <div id="home" class="flex justify-center gap-6 flex-wrap w-full max-w-[700px]" style="display:none;">
+    <div class="inner-box w-[120px] h-[120px]" id="number4_1digit">4 number</div>
+    <div class="inner-box locked w-[120px] h-[120px]" id="number5_1digit">5 number</div>
+    <div class="inner-box locked w-[120px] h-[120px]" id="number6_1digit">6 number</div>
+  </div>
+
+  <div id="pages" class="w-full max-w-[700px] mt-10" style="display:none;">
+
+    <!-- Quiz question pages -->
+    <div class="page hidden flex flex-col items-center gap-6" id="quizPageContainer" style="min-height: 300px;">
+
+      <div class="question-box" id="questionBox">
+        <div class="text-lg font-bold mb-2" id="questionTitle">السؤال 1</div>
+        <div class="question-numbers" id="questionNumbers"></div>
+        <input type="number" min="0" step="1" id="answerInput" aria-label="إجابة السؤال" class="mt-4 mx-auto" />
+        <button class="btn-primary hidden" id="nextBtn">التالي</button>
+        <button class="btn-primary hidden" id="showResultBtn">عرض النتيجة</button>
+      </div>
+
+      <button class="btn-primary hidden" id="backToPage1Btn">رجوع</button>
+    </div>
+
+    <!-- Result page -->
+    <div class="page hidden flex flex-col items-center gap-6" id="resultPage">
+      <div class="result-text" id="quizResult"></div>
+      <button class="btn-primary" id="resultBackBtn">رجوع</button>
+    </div>
+
+  </div>
+
+  <!-- مودال الشراء -->
+  <div id="purchaseModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="purchaseTitle" aria-describedby="purchaseDesc">
+    <div id="purchaseContent" class="relative">
+      <button class="close-btn" aria-label="إغلاق" onclick="closePurchaseModal()">×</button>
+      <h2 id="purchaseTitle" class="mb-4 text-xl font-bold">شراء فتح المستوى</h2>
+      <p id="purchaseDesc" class="mb-4">لفتح هذا المستوى تحتاج إلى <span id="purchaseCost" class="font-extrabold"></span> نقطة.</p>
+      <button id="purchaseConfirmBtn">شراء</button>
+    </div>
+  </div>
+  <div class="area">
+    <ul class="circles">
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+    </ul>
+  </div>
+
+<!-- <script src="https://unpkg.com/@supabase/supabase-js@2"></script> -->
+<script>
+  // script.js - النسخة الكاملة بعد التعديل
+
+document.addEventListener('DOMContentLoaded', () => {
+
+  const supabaseUrl = "https://wsguwcgjauzbnckrdcfx.supabase.co";
+  const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndzZ3V3Y2dqYXV6Ym5ja3JkY2Z4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTgyNzk4MzksImV4cCI6MjA3Mzg1NTgzOX0.AqbQdJ4oMCVshmVXDcEZDDqxcPP0uaRhywMsffn6ntI";
+  const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+
+  // تعريف العناصر
+  const nextBtn = document.getElementById('nextBtn');
+  const showResultBtn = document.getElementById('showResultBtn');
+  const backToPage1Btn = document.getElementById('backToPage1Btn');
+  const loginBtn = document.getElementById('loginBtn');
+  const userCircle = document.getElementById('userCircle');
+  const logoutPopup = document.getElementById('logoutPopup');
+  const purchaseConfirmBtn = document.getElementById('purchaseConfirmBtn');
+  const loginPage = document.getElementById('loginPage');
+  const home = document.getElementById('home');
+  const pages = document.getElementById('pages');
+  const purchaseModal = document.getElementById('purchaseModal');
+  const purchaseCostSpan = document.getElementById('purchaseCost');
+  const loginMessage = document.getElementById('loginMessage');
+  const usernameInput = document.getElementById('usernameInput');
+  const passwordInput = document.getElementById('passwordInput');
+  const quizPageContainer = document.getElementById('quizPageContainer');
+  const questionTitle = document.getElementById('questionTitle');
+  const questionNumbers = document.getElementById('questionNumbers');
+  const answerInput = document.getElementById('answerInput');
+  const quizResult = document.getElementById('quizResult');
+  const resultPage = document.getElementById('resultPage');
+  const resultBackBtn = document.getElementById('resultBackBtn');
+
+  let currentQuestions = [];
+  let userAnswers = [];
+  let currentDigitCount = 4;
+
+  const LS_UNLOCKED_INNER = 'unlockedInnerBoxes';
+  const LS_LOGGED_IN = 'userLoggedIn';
+  const LS_USERNAME = 'username';
+
+  // --- وظائف Supabase ---
+  async function testConnection() {
+    const { data, error } = await supabaseClient.from('progress5').select('*').limit(1);
+    if (error) console.error('فشل الاتصال:', error.message);
+    else console.log('نجح الاتصال:', data);
+  }
+
+  async function loginOrRegister(username, password) {
+    try {
+      const { data: user, error } = await supabaseClient.from('progress5').select('*').eq('username', username).eq('password', password).maybeSingle();
+      if (error) { console.error(error.message); return null; }
+      if (!user) {
+        const { data: newUser, error: insertError } = await supabaseClient.from('progress5').insert([{ username, password, current_step: 1 }]).select().maybeSingle();
+        if (insertError) { console.error(insertError.message); return null; }
+        return newUser;
+      }
+      return user;
+    } catch (err) { console.error(err); return null; }
+  }
+
+  async function updateprogress5(username, password, newStep) {
+    const { data, error } = await supabaseClient.from('progress5').update({ current_step: newStep }).eq('username', username).eq('password', password).select();
+    if (error) console.error(error.message);
+    else console.log('تم تحديث التقدم:', data);
+  }
+
+  // --- وظائف التخزين المحلي ---
+  function saveUnlockedInnerBoxes(id) {
+    let unlocked = JSON.parse(localStorage.getItem(LS_UNLOCKED_INNER) || '[]');
+    if (!unlocked.includes(id)) { unlocked.push(id); localStorage.setItem(LS_UNLOCKED_INNER, JSON.stringify(unlocked)); }
+  }
+
+  function loadUnlockedInnerBoxes() {
+    let unlocked = JSON.parse(localStorage.getItem(LS_UNLOCKED_INNER) || '[]');
+    unlocked.forEach(id => { const box = document.getElementById(id); if (box) box.classList.remove('locked'); });
+  }
+
+  function saveprogress5ToLocalStorage() {
+    const progress5 = { currentIndex, userAnswers, currentDigitCount, currentQuestions: currentQuestions.map(q => ({ digits: q.digits, answer: q.answer })) };
+    localStorage.setItem('quizprogress5', JSON.stringify(progress5));
+  }
+
+  function loadprogress5FromLocalStorage() {
+    const progress5Str = localStorage.getItem('quizprogress5');
+    if (!progress5Str) return false;
+    try {
+      const progress5 = JSON.parse(progress5Str);
+      currentQuestions = progress5.currentQuestions;
+      userAnswers = progress5.userAnswers;
+      currentIndex = progress5.currentIndex;
+      currentDigitCount = progress5.currentDigitCount;
+      renderQuestion(currentIndex);
+      pages.style.display = 'block';
+      home.style.display = 'none';
+      loginPage.style.display = 'none';
+      quizPageContainer.classList.remove('hidden');
+      return true;
+    } catch { return false; }
+  }
+
+  // --- وظائف الواجهة ---
+  function unlockInnerBox(id) { const box = document.getElementById(id); if (box && box.classList.contains('locked')) { box.classList.remove('locked'); saveUnlockedInnerBoxes(id); } }
+  function lockAllInners() { ['number5_1digit','number6_1digit'].forEach(id => { const box = document.getElementById(id); if (box && !box.classList.contains('locked')) box.classList.add('locked'); }); }
+  function showUserCircle(username) { if (!username) { userCircle.style.display = 'none'; return; } userCircle.textContent = username.charAt(0).toUpperCase(); userCircle.style.display = 'flex'; }
+  function hideUserCircle() { userCircle.style.display = 'none'; }
+  function toggleLogoutPopup() { logoutPopup.style.display = (logoutPopup.style.display === 'block') ? 'none' : 'block'; }
+  function logout() {
+    localStorage.removeItem(LS_LOGGED_IN);
+    localStorage.removeItem(LS_USERNAME);
+    localStorage.removeItem(LS_UNLOCKED_INNER);
+    localStorage.removeItem('quizprogress5');
+    loginPage.style.display = 'flex';
+    home.style.display = 'none';
+    pages.style.display = 'none';
+    userCircle.style.display = 'none';
+    logoutPopup.style.display = 'none';
+    clearQuiz();
+    lockAllInners();
+  }
+
+
+  // --- وظائف الأسئلة ---
+
+// --- دالة توليد الأسئلة ---
+// --- دوال توليد الأسئلة ---
+ 
+function generateQuestions() {
+  const totalQuestions = 800;
+
+  // --- دالة الضرب ---
+  function createMultiplicationBatch(digits1, digits2, count) {
+    const batch = [];
+    for (let i = 0; i < count; i++) {
+      const num1 = Math.floor(Math.random() * (Math.pow(10, digits1) - Math.pow(10, digits1 - 1))) + Math.pow(10, digits1 - 1);
+      const num2 = Math.floor(Math.random() * (Math.pow(10, digits2) - Math.pow(10, digits2 - 1))) + Math.pow(10, digits2 - 1);
+      const answer = num1 * num2;
+      batch.push({ digits: [num1, num2], answer, type: 'multiplication' });
+    }
+    return batch;
+  }
+
+function createBatch(digitCount, floors, count, type) {
+  const batch = [];
+
+  for (let i = 0; i < count; i++) {
+    let digits = [];
+    let answer;
+
+    // توليد أرقام عشوائية بعدد الخانات المطلوبة
+    digits = Array.from({ length: floors }, () =>
+      Math.floor(Math.random() * (Math.pow(10, digitCount) - Math.pow(10, digitCount - 1))) +
+      Math.pow(10, digitCount - 1)
+    );
+
+    if (type === "add" || type === "subtract") {
+      // نخلي دايمًا أول رقم موجب
+      // ونختار رقم واحد عشوائي (غير الأول) يكون بالسالب
+      const negativeIndex = Math.floor(Math.random() * (floors - 1)) + 1; // دايمًا من 1 فما فوق
+
+      // نخلي الرقم السالب أصغر من الرقم اللي قبله
+      const prev = digits[negativeIndex - 1];
+      let negNum = Math.floor(Math.random() * prev);
+      if (negNum === 0) negNum = 1; // علشان ميطلعش صفر
+      digits[negativeIndex] = -negNum;
+
+      // نحسب الناتج
+      answer = digits.reduce((a, b) => a + b, 0) / 100;
+    }
+
+    else if (type === "multiply") {
+      // ضرب عادي
+      answer = digits.reduce((a, b) => a * b, 1);
+    }
+
+    else if (type === "divide") {
+      // القسمة لازم تطلع رقم صحيح
+      let divisor = Math.floor(Math.random() * 9) + 1;
+      let result = Math.floor(Math.random() * 10) + 1;
+      let dividend = divisor * result;
+      digits = [dividend, divisor];
+      answer = result;
+    }
+
+    // تنسيق الأرقام (الفاصلة العشرية وموضع علامة الطرح)
+    let formattedDigits;
+    if (type === "add" || type === "subtract") {
+      formattedDigits = digits.map(d => {
+        let str = Math.abs(d).toString().padStart(4, '0');
+        const formatted = str.slice(0, 2) + '.' + str.slice(2);
+        return d < 0 ? '−' + formatted : ' ' + formatted; // علامة الطرح في الشمال
+      });
+    } else {
+      formattedDigits = digits.map(d => d.toString());
+    }
+
+    // نحفظ المسألة
+    batch.push({
+      digits: formattedDigits,
+      answer: Number(answer.toFixed(2)),
+      type
+    });
+  }
+
+  return batch;
+}
+
+
+
+
+  // --- دالة القسمة ---
+function createDivisionBatch(digits1, digits2, count) {
+  const batch = [];
+  for (let i = 0; i < count; i++) {
+    const minDividend = Math.pow(10, digits1 - 1);
+    const maxDividend = Math.pow(10, digits1) - 1;
+
+    const minDivisor = Math.pow(10, digits2 - 1);
+    const maxDivisor = Math.pow(10, digits2) - 1;
+
+    let divisor, answer, dividend;
+
+    // نكرر حتى يكون المقسوم ضمن العدد المطلوب
+    do {
+      divisor = Math.floor(Math.random() * (maxDivisor - minDivisor + 1)) + minDivisor;
+      answer = Math.floor(Math.random() * (Math.floor(maxDividend / divisor) - Math.ceil(minDividend / divisor) + 1)) + Math.ceil(minDividend / divisor);
+      dividend = divisor * answer;
+    } while (dividend < minDividend || dividend > maxDividend);
+
+    batch.push({ digits: [divisor, dividend], answer, type: 'division' });
+  }
+  return batch;
+}
+
+
+  // --- الباتشات ---
+  const oldPatterns = [
+    { digits: 4, floors: 4 }, // جمع/طرح 4 أرقام
+  ];
+
+  const newMultiplicationPatterns = [
+    { digits1: 3, digits2: 2 },
+    { digits1: 3, digits2: 3 },
+  ];
+
+  const newDivisionPatterns = [
+    { digits1: 4, digits2: 2 },
+    { digits1: 5, digits2: 2 },
+  ];
+
+  let questions = [];
+  let oldIndex = 0, newIndex = 0, divIndex = 0;
+
+ while (questions.length < totalQuestions) {
+  // باتش قديم (جمع)
+  const oldPattern = oldPatterns[oldIndex % oldPatterns.length];
+  const oldBatch = createBatch(oldPattern.digits, oldPattern.floors, 20, "add");
+  questions.push(...oldBatch);
+  oldIndex++;
+  if (questions.length >= totalQuestions) break;
+
+  // باتش ضرب
+  const newPattern = newMultiplicationPatterns[newIndex % newMultiplicationPatterns.length];
+  const newBatch = createMultiplicationBatch(newPattern.digits1, newPattern.digits2, 20);
+  questions.push(...newBatch);
+  newIndex++;
+  if (questions.length >= totalQuestions) break;
+
+  // باتش قسمة
+  const divPattern = newDivisionPatterns[divIndex % newDivisionPatterns.length];
+  const divBatch = createDivisionBatch(divPattern.digits1, divPattern.digits2, 20);
+  questions.push(...divBatch);
+  divIndex++;
+}
+
+
+  console.log("✅ عدد الأسئلة النهائي:", questions.length);
+  return questions.slice(0, totalQuestions);
+}
+
+
+// --- تعديل دالة renderQuestion لدعم القسمة ---
+function renderQuestion(index) {
+  const q = currentQuestions[index];
+  questionTitle.textContent = `السؤال ${index + 1} من ${currentQuestions.length}`;
+  questionNumbers.innerHTML = '';
+
+  if (q.type === 'division') {
+    // قسمة
+    const text = q.digits.join(' ÷ ');
+    const div = document.createElement('div');
+    div.textContent = text;
+    questionNumbers.appendChild(div);
+  } 
+  else if (q.type === 'multiplication') {
+    // ضرب
+    const text = q.digits.join(' × ');
+    const div = document.createElement('div');
+    div.textContent = text;
+    questionNumbers.appendChild(div);
+  } 
+  else {
+    // جمع أو طرح
+    q.digits.forEach((d) => {
+      const div = document.createElement('div');
+      const dStr = d.toString(); // ← نحافظ على البوينت
+
+      if (dStr.startsWith('-')) {
+        // لو الرقم سالب
+        const spanNum = document.createElement('span');
+        spanNum.textContent = dStr.substring(1); // بدون العلامة
+        const spanMinus = document.createElement('span');
+        spanMinus.textContent = '-';
+        spanMinus.classList.add('minus-sign');
+        div.appendChild(spanMinus);
+        div.appendChild(spanNum);
+      } else {
+        div.textContent = dStr;
+      }
+
+      questionNumbers.appendChild(div);
+    });
+  }
+
+  questionNumbers.style.display = 'flex';
+  answerInput.value = userAnswers[index] || '';
+  answerInput.focus();
+
+  if (index === currentQuestions.length - 1) {
+    showResultBtn.classList.remove('hidden');
+    nextBtn.classList.add('hidden');
+    backToPage1Btn.classList.add('hidden');
+  } else {
+    showResultBtn.classList.add('hidden');
+    nextBtn.classList.remove('hidden');
+    backToPage1Btn.classList.add('hidden');
+  }
+}
+
+
+
+
+//   // ✅ حفظ النتيجة في جدول level1
+//   try {
+//     const { data, error } = await supabaseClient
+//       .from('level1')
+//       .insert([{ username, level: `${currentDigitCount} أرقام`, score: correctCount }]);
+
+//     if (error) console.error('خطأ أثناء الحفظ في Supabase:', error.message);
+//     else console.log('تم حفظ النتيجة في Supabase:', data);
+//   } catch (err) {
+//     console.error('خطأ غير متوقع أثناء الحفظ:', err);
+//   }
+
+//   // تنظيف التخزين المحلي
+//   localStorage.removeItem('quizprogress5');
+// });
+
+
+  // function saveAnswer() {
+  //   const val = answerInput.value.trim();
+  //   if(val==='') {userAnswers[currentIndex]=''; return false;}
+  //   const numVal = Number(val);
+  //   if(isNaN(numVal)) return false;
+  //   const digits = currentQuestions[currentIndex].digits;
+  //   const negIndex = digits.findIndex(d=>d<0);
+  //   if(negIndex<=0) return false;
+  //   const minuend = digits[negIndex-1];
+  //   const subtrahend = -digits[negIndex];
+  //   if(subtrahend>=minuend) { alert('رقم الطرح يجب أن يكون أصغر من الرقم الذي فوقه.'); return false; }
+  //   if(numVal !== currentQuestions[currentIndex].answer) { alert('الإجابة غير صحيحة'); return false; }
+  //   userAnswers[currentIndex]=val;
+  //   saveprogress5ToLocalStorage();
+  //   return true;
+  // }
+ function saveAnswer() {
+  const val = answerInput.value.trim();
+  if (val === '') {
+    alert('الرجاء إدخال إجابة');
+    return false;
+  }
+
+  const numVal = Number(val);
+  if (isNaN(numVal)) {
+    alert('الإجابة يجب أن تكون رقم');
+    return false;
+  }
+
+  const q = currentQuestions[currentIndex];
+
+  // إذا كان السؤال من نوع جمع/طرح مع رقم سلبي
+  if (q.digits.some(d => d < 0)) {
+    const negIndex = q.digits.findIndex(d => d < 0);
+    if (negIndex <= 0) return false;
+    const minuend = q.digits[negIndex - 1];
+    const subtrahend = -q.digits[negIndex];
+    if (subtrahend >= minuend) {
+      alert('رقم الطرح يجب أن يكون أصغر من الرقم الذي فوقه.');
+      return false;
+    }
+  }
+
+  // تحقق من الإجابة
+// السماح بالفروق الصغيرة في القيم العشرية
+if (Math.abs(numVal - q.answer) > 0.001) {
+  alert('الإجابة غير صحيحة');
+  return false;
+}
+
+
+  // ✅ لو الإجابة صحيحة، خزّنها
+  userAnswers[currentIndex] = numVal;
+  saveprogress5ToLocalStorage();
+
+  // تحديث Supabase
+  const username = localStorage.getItem('username');
+  const password = localStorage.getItem('userPassword');
+  if (username && password) {
+    updateQuestionprogress5(username, password, currentIndex + 1);
+  }
+
+  return true;
+}
+
+
+  function clearQuiz() {
+    currentQuestions=[]; currentIndex=0; userAnswers=[];
+    answerInput.value=''; questionNumbers.innerHTML=''; questionNumbers.style.display='none';
+    questionTitle.textContent=''; quizResult.textContent=''; quizResult.classList.add('hidden');
+    showResultBtn.classList.add('hidden'); backToPage1Btn.classList.add('hidden'); nextBtn.classList.add('hidden');
+    localStorage.removeItem('quizprogress5');
+  }
+
+// nextBtn.addEventListener('click', async () => {
+//   saveAnswer(); // حفظ الإجابة الحالية
+
+//   // الانتقال للسؤال التالي
+//   if (currentIndex < currentQuestions.length - 1) {
+//     currentIndex++; // ← تحديث currentIndex أولاً
+//     saveProgress(); // لو عندك LocalStorage
+//     renderQuestion(currentIndex);
+
+//     // تحديث آخر سؤال في Supabase بعد تحديث currentIndex
+//     const username = localStorage.getItem('username');
+//     const password = localStorage.getItem('userPassword');
+//     if (username && password) {
+//       try {
+//         await supabaseClient
+//           .from('progress5')
+//           .update({ last_question: currentIndex }) // ← currentIndex بعد الزيادة
+//           .eq('username', username)
+//           .eq('password', password);
+//       } catch (err) {
+//         console.error(err);
+//       }
+//     }
+//   }
+// });
+nextBtn.addEventListener('click', async () => {
+  const correct = saveAnswer();
+  if (!correct) return; // ما ينفعش يروح للسؤال التالي لو غلط
+
+  if (currentIndex < currentQuestions.length - 1) {
+    currentIndex++;
+    saveProgress();
+    renderQuestion(currentIndex);
+  }
+});
+
+  resultBackBtn.addEventListener('click',()=>{ resultPage.classList.add('hidden'); home.style.display='flex'; pages.style.display='none'; });
+
+  // --- أحداث لوحة المفاتيح ---
+ answerInput.addEventListener('keydown', async (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const correct = saveAnswer();
+    if (!correct) return;
+
+    if (currentIndex < currentQuestions.length - 1) {
+      currentIndex++;
+      saveProgress();
+      renderQuestion(currentIndex);
+    } else {
+      showResultBtn.click();
+    }
+  }
+});
+
+
+
+
+  // --- أزرار المنزل ---
+  document.getElementById('number4_1digit').addEventListener('click', ()=>{ openPage(4); });
+  document.getElementById('number5_1digit').addEventListener('click', ()=>{ if(document.getElementById('number5_1digit').classList.contains('locked')) return; openPage(5); });
+  document.getElementById('number6_1digit').addEventListener('click', ()=>{ if(document.getElementById('number6_1digit').classList.contains('locked')) return; openPage(6); });
+async function openPage(num){
+  home.style.display='none';
+  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  quizPageContainer.classList.remove('hidden');
+  clearQuiz();
+  currentQuestions = generateQuestions(num);
+  userAnswers = new Array(800).fill('');
+
+  // استرجاع آخر سؤال محفوظ من Supabase
+  const username = localStorage.getItem('username');
+  const password = localStorage.getItem('userPassword');
+  let lastQuestion = 0;
+  if(username && password){
+    try {
+      const { data, error } = await supabaseClient
+        .from('progress5')
+        .select('last_question')
+        .eq('username', username)
+        .eq('password', password)
+        .maybeSingle();
+      if(data && data.last_question) lastQuestion = data.last_question;
+    } catch(err){
+      console.error(err);
+    }
+  }
+
+  // نبدأ من آخر سؤال محفوظ
+  currentIndex = lastQuestion; // لأن currentIndex يبدأ من 0، last_question يمثل عدد الأسئلة التي حلها
+  renderQuestion(currentIndex);
+  pages.style.display='block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+
+  // --- شراء ---
+  function openPurchaseModal(targetId,cost){ purchaseModal.classList.remove('hidden'); purchaseCostSpan.textContent=cost; }
+  function closePurchaseModal(){ purchaseModal.classList.add('hidden'); }
+  purchaseConfirmBtn.addEventListener('click',()=>{ alert('نظام النقاط تم إزالته'); closePurchaseModal(); });
+
+  // --- تسجيل الدخول / تسجيل الخروج ---
+ loginBtn.addEventListener('click', async () => {
+  const username = usernameInput.value.trim();
+  const password = passwordInput.value.trim();
+
+  if (!username || !password) {
+    loginMessage.textContent = 'الرجاء إدخال اسم المستخدم وكلمة المرور';
+    return;
+  }
+
+  const user = await loginOrRegister(username, password);
+  if (!user) {
+    loginMessage.textContent = 'خطأ في تسجيل الدخول';
+    return;
+  }
+
+  // ✅ حفظ بيانات الدخول
+  localStorage.setItem('userLoggedIn', 'true');
+  localStorage.setItem('username', username);
+  localStorage.setItem('userPassword', password);
+
+  loginPage.style.display = 'none';
+  home.style.display = 'flex';
+  showUserCircle(username);
+
+  // ✅ فتح البوكسات اللي فتحها المستخدم قبل كده
+  if (user.current_step >= 2) unlockInnerBox('number5_1digit');
+  if (user.current_step >= 3) unlockInnerBox('number6_1digit');
+
+  // ✅ جلب آخر سؤال من Supabase وفتحه تلقائيًا
+  let lastQuestion = 0;
+  try {
+    const { data } = await supabaseClient
+      .from('progress5')
+      .select('last_question')
+      .eq('username', username)
+      .eq('password', password)
+      .maybeSingle();
+
+    if (data && data.last_question) lastQuestion = data.last_question;
+  } catch (err) {
+    console.error('خطأ في جلب آخر سؤال:', err);
+  }
+
+  // ✅ فتح مستوى الأسئلة اللي كان فيه المستخدم
+  // (هنا بنفترض أنه كان في مستوى 4 أرقام مثلاً، عدّل حسب اسم الجدول عندك)
+  if (lastQuestion > 0) {
+    home.style.display = 'none';
+    quizPageContainer.classList.remove('hidden');
+    clearQuiz();
+    currentQuestions = generateQuestions(4); // ← لو عندك مستوى 5 أو 6، تقدر تغيرها
+    userAnswers = new Array(800).fill('');
+    currentIndex = lastQuestion;
+    renderQuestion(currentIndex);
+    pages.style.display = 'block';
+    console.log(`📦 تم استرجاع السؤال ${currentIndex + 1} بنجاح من Supabase`);
+  }
+});
+
+async function updateQuestionprogress5(username, password, questionNumber) {
+  try {
+    const { data, error } = await supabaseClient
+      .from('progress5')
+      .update({ last_question: questionNumber })
+      .eq('username', username)
+      .eq('password', password)
+      .select();
+    if(error) console.error('خطأ في تحديث سؤال المستخدم:', error.message);
+    else console.log('تم تحديث سؤال المستخدم:', data);
+  } catch(err) {
+    console.error(err);
+  }
+function saveAnswer() {
+  const val = answerInput.value.trim();
+  if(val==='') {userAnswers[currentIndex]=''; return false;}
+  const numVal = Number(val);
+  if(isNaN(numVal)) return false;
+  const digits = currentQuestions[currentIndex].digits;
+  const negIndex = digits.findIndex(d=>d<0);
+  if(negIndex<=0) return false;
+  const minuend = digits[negIndex-1];
+  const subtrahend = -digits[negIndex];
+  if(subtrahend>=minuend) { alert('رقم الطرح يجب أن يكون أصغر من الرقم الذي فوقه.'); return false; }
+  if(numVal !== currentQuestions[currentIndex].answer) { alert('الإجابة غير صحيحة'); return false; }
+  
+  userAnswers[currentIndex]=val;
+  saveprogress5ToLocalStorage();
+
+  // --- تحديث رقم السؤال في Supabase ---
+  const username = localStorage.getItem('username');
+  const password = localStorage.getItem('userPassword');
+  if(username && password){
+    updateQuestionprogress5(username, password, currentIndex + 1); // +1 لأن السؤال يبدأ من 1
+  }
+
+  return true;
+}
+
+
+}
+const username = localStorage.getItem('username');
+const password = localStorage.getItem('userPassword');
+if(username && password) {
+  updateQuestionprogress5(username, password, currentIndex + 1); // رقم السؤال الحالي
+}
+
+  userCircle.addEventListener('click', toggleLogoutPopup);
+  logoutPopup.addEventListener('click', logout);
+  document.addEventListener('click',(e)=>{ if(!userCircle.contains(e.target)&&!logoutPopup.contains(e.target)) logoutPopup.style.display='none'; });
+
+  // --- تحميل الحالة عند بداية الصفحة ---
+ window.addEventListener('load', async () => {
+  loadUnlockedInnerBoxes();
+
+  const loggedIn = localStorage.getItem(LS_LOGGED_IN);
+  const username = localStorage.getItem(LS_USERNAME);
+  const password = localStorage.getItem('userPassword');
+
+  if (loggedIn === 'true' && username && password) {
+    loginPage.style.display = 'none';
+    home.style.display = 'flex';
+    pages.style.display = 'none';
+    showUserCircle(username);
+
+    let lastQuestion = 0;
+    try {
+      const { data } = await supabaseClient
+        .from('progress5')
+        .select('last_question')
+        .eq('username', username)
+        .eq('password', password)
+        .maybeSingle();
+
+      if (data && data.last_question) lastQuestion = data.last_question;
+    } catch (err) {
+      console.error(err);
+    }
+
+  } else {
+    loginPage.style.display = 'flex';
+    home.style.display = 'none';
+    pages.style.display = 'none';
+    hideUserCircle();
+    lockAllInners();
+  }
+});
+
+
+});
+let currentIndex = 0;
+
+// // ✅ لما الصفحة تفتح، استرجع آخر سؤال من LocalStorage
+// document.addEventListener('DOMContentLoaded', () => {
+//   const savedIndex = localStorage.getItem('currentQuestionIndex');
+//   if (savedIndex !== null) {
+//     currentIndex = parseInt(savedIndex, 10);
+//     console.log("📦 تم استرجاع آخر سؤال:", currentIndex);
+//   } else {
+//     currentIndex = 0;
+//   }
+
+
+
+// ✅ كل ما المستخدم يغيّر السؤال أو يجاوب، خزّن التقدم
+function saveProgress() {
+  localStorage.setItem('currentQuestionIndex', currentIndex);
+  console.log("💾 تم حفظ التقدم:", currentIndex);
+}
+
+// ✅ مثال: لما يجاوب أو يضغط “التالي”
+function nextQuestion() {
+  currentIndex++;
+  saveProgress(); // نحفظ السؤال الجديد
+renderQuestion(currentIndex);
+}
+// ✅ تسجيل خروج تلقائي عند الخروج من الموقع أو تحديث الصفحة
+window.addEventListener('beforeunload', () => {
+  localStorage.removeItem('userLoggedIn');
+  localStorage.removeItem('username');
+  localStorage.removeItem('userPassword');
+});
+
+
+
+</script>
+</body>
+</html>
